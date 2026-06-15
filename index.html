@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM Club — Ay Visal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+Khmer:wght@400;600;700&display=swap');
+
+  :root {
+    --sky: #87CEEB;
+    --sky-dark: #5BAFD6;
+    --sky-deep: #2E8BC0;
+    --sky-light: #C8E9F7;
+    --sky-pale: #EAF6FD;
+    --cloud: #F0F9FF;
+    --white: #FFFFFF;
+    --ink: #1A3A4A;
+    --ink-soft: #3A6070;
+    --gold: #FFD700;
+    --gold-light: #FFF3B0;
+    --coral: #FF7F7F;
+    --mint: #7EDCA0;
+    --lavender: #B8A9E8;
+    --sakura: #FFB7C5;
+    --correct-bg: #D4F4E0;
+    --correct-border: #48BB78;
+    --correct-text: #1A5232;
+    --wrong-bg: #FFE0E0;
+    --wrong-border: #FC8181;
+    --wrong-text: #742A2A;
+    --shadow: 0 4px 20px rgba(45, 139, 192, 0.18);
+    --shadow-lg: 0 8px 40px rgba(45, 139, 192, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', 'Noto Sans Khmer', sans-serif;
+    background: linear-gradient(135deg, #87CEEB 0%, #C8E9F7 40%, #E0F4FF 70%, #F0F9FF 100%);
+    min-height: 100vh;
+    color: var(--ink);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Floating clouds background */
+  .bg-clouds { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.55);
+    border-radius: 50px;
+    animation: cloudDrift linear infinite;
+    filter: blur(2px);
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .c1 { width: 120px; height: 40px; top: 8%; left: -130px; animation-duration: 35s; animation-delay: 0s; }
+  .c1::before { width: 60px; height: 55px; top: -25px; left: 20px; }
+  .c1::after  { width: 40px; height: 40px; top: -18px; left: 55px; }
+  .c2 { width: 180px; height: 50px; top: 22%; left: -190px; animation-duration: 50s; animation-delay: 8s; opacity: 0.7; }
+  .c2::before { width: 80px; height: 65px; top: -30px; left: 30px; }
+  .c2::after  { width: 55px; height: 50px; top: -22px; left: 90px; }
+  .c3 { width: 90px; height: 30px; top: 60%; left: -100px; animation-duration: 28s; animation-delay: 15s; opacity: 0.5; }
+  .c3::before { width: 45px; height: 40px; top: -18px; left: 12px; }
+  .c3::after  { width: 35px; height: 32px; top: -14px; left: 42px; }
+  .c4 { width: 150px; height: 45px; top: 78%; left: -160px; animation-duration: 42s; animation-delay: 5s; opacity: 0.6; }
+  .c4::before { width: 70px; height: 58px; top: -27px; left: 20px; }
+  .c4::after  { width: 50px; height: 45px; top: -20px; left: 75px; }
+  .c5 { width: 100px; height: 32px; top: 44%; left: -110px; animation-duration: 38s; animation-delay: 22s; opacity: 0.4; }
+  .c5::before { width: 50px; height: 44px; top: -20px; left: 15px; }
+  .c5::after  { width: 38px; height: 36px; top: -16px; left: 48px; }
+
+  @keyframes cloudDrift { from { left: -200px; } to { left: calc(100vw + 200px); } }
+
+  /* Stars */
+  .star {
+    position: fixed;
+    width: 4px; height: 4px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    animation: twinkle 3s ease-in-out infinite;
+    z-index: 0;
+  }
+  @keyframes twinkle { 0%,100%{opacity:0.2;transform:scale(1)} 50%{opacity:1;transform:scale(1.5)} }
+
+  /* App wrapper */
+  #app { position: relative; z-index: 1; min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 36px 20px 20px;
+    position: relative;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.9);
+    border-radius: 40px;
+    padding: 6px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sky-deep);
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 900;
+    color: var(--white);
+    text-shadow: 0 2px 12px rgba(45,139,192,0.4), 0 0 40px rgba(255,255,255,0.3);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .header h1 span { color: var(--gold); text-shadow: 0 2px 8px rgba(255,180,0,0.5); }
+  .header-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .creator-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.25), rgba(255,215,0,0.1));
+    border: 1.5px solid rgba(255,215,0,0.5);
+    border-radius: 30px;
+    padding: 5px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-top: 10px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    backdrop-filter: blur(6px);
+  }
+  .creator-tag .star-icon { font-size: 14px; }
+
+  /* MODULE SELECTOR */
+  .module-screen {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 10px 16px 40px;
+  }
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .module-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border: 2px solid rgba(255,255,255,0.9);
+    border-radius: 20px;
+    padding: 20px 18px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .module-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--sky-dark);
+  }
+  .module-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(135,206,235,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .module-card:hover::before { opacity: 1; }
+  .module-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+  .module-title { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  .module-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sky-deep);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .module-count::before { content: ''; width: 6px; height: 6px; background: var(--sky-dark); border-radius: 50%; display: inline-block; }
+  .all-card {
+    background: linear-gradient(135deg, var(--sky-deep), var(--sky-dark));
+    border-color: var(--sky-dark);
+    grid-column: 1/-1;
+  }
+  .all-card .module-title { color: var(--white); font-size: 16px; }
+  .all-card .module-count { color: rgba(255,255,255,0.8); }
+  .all-card .module-count::before { background: var(--gold); }
+  .all-card:hover { border-color: var(--gold); }
+
+  /* SETTINGS CARD */
+  .settings-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border: 2px solid rgba(255,255,255,0.9);
+    border-radius: 20px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .settings-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--sky-deep);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--sky-pale);
+    border: 2px solid var(--sky-light);
+    border-radius: 30px;
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .toggle-btn.active {
+    background: linear-gradient(135deg, var(--sky-dark), var(--sky-deep));
+    border-color: var(--sky-deep);
+    color: white;
+  }
+  .toggle-btn:hover { transform: scale(1.03); }
+
+  /* QUIZ AREA */
+  .quiz-screen { max-width: 760px; margin: 0 auto; padding: 10px 16px 60px; }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,0.9);
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: rgba(135,206,235,0.25);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sky-dark), var(--sky-deep));
+    border-radius: 10px;
+    transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 8px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 10px;
+  }
+  .progress-info { font-size: 12px; font-weight: 800; color: var(--sky-deep); white-space: nowrap; }
+
+  /* Stats row */
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,0.9);
+    border-radius: 30px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    color: var(--ink-soft);
+  }
+  .stat-pill.correct { border-color: var(--correct-border); color: var(--correct-text); background: var(--correct-bg); }
+  .stat-pill.wrong { border-color: var(--wrong-border); color: var(--wrong-text); background: var(--wrong-bg); }
+  .stat-pill.skipped { border-color: #CBD5E0; color: #4A5568; background: #EDF2F7; }
+
+  /* Question card */
+  .question-card {
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(16px);
+    border: 2px solid rgba(255,255,255,0.95);
+    border-radius: 24px;
+    padding: 28px 24px 22px;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 14px;
+    animation: slideUp 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--sky-dark), var(--lavender), var(--sakura));
+    border-radius: 4px 4px 0 0;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .q-num {
+    background: linear-gradient(135deg, var(--sky-dark), var(--sky-deep));
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 20px;
+    padding: 4px 12px;
+    letter-spacing: 0.5px;
+  }
+  .q-module-tag {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--sky-deep);
+    background: var(--sky-pale);
+    border: 1.5px solid var(--sky-light);
+    border-radius: 20px;
+    padding: 3px 10px;
+    letter-spacing: 0.5px;
+  }
+  .question-text {
+    font-size: clamp(14px, 2.5vw, 16px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-bottom: 20px;
+    font-family: 'Noto Sans Khmer', 'Nunito', sans-serif;
+  }
+
+  /* Options */
+  .options-grid { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--sky-pale);
+    border: 2px solid var(--sky-light);
+    border-radius: 14px;
+    padding: 13px 16px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    text-align: left;
+    width: 100%;
+    font-family: 'Noto Sans Khmer', 'Nunito', sans-serif;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: rgba(135,206,235,0.3);
+    border-color: var(--sky-dark);
+    transform: translateX(4px);
+    box-shadow: 0 4px 16px rgba(91,175,214,0.25);
+  }
+  .option-btn:disabled { cursor: default; }
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 8px;
+    background: rgba(135,206,235,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--sky-deep);
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .option-text {
+    font-size: clamp(13px, 2.2vw, 14.5px);
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.5;
+    padding-top: 4px;
+  }
+
+  /* Answer states */
+  .option-btn.correct-answer {
+    background: var(--correct-bg) !important;
+    border-color: var(--correct-border) !important;
+    animation: correctPop 0.35s ease;
+  }
+  .option-btn.correct-answer .option-letter {
+    background: var(--correct-border);
+    color: white;
+  }
+  .option-btn.correct-answer .option-text { color: var(--correct-text); font-weight: 700; }
+
+  .option-btn.wrong-answer {
+    background: var(--wrong-bg) !important;
+    border-color: var(--wrong-border) !important;
+    animation: wrongShake 0.4s ease;
+  }
+  .option-btn.wrong-answer .option-letter {
+    background: var(--wrong-border);
+    color: white;
+  }
+  .option-btn.wrong-answer .option-text { color: var(--wrong-text); font-weight: 700; }
+
+  /* No-answer highlight (unanswered q revealed) */
+  .option-btn.reveal-correct {
+    background: linear-gradient(135deg, #FFF9C4, var(--gold-light)) !important;
+    border-color: var(--gold) !important;
+  }
+  .option-btn.reveal-correct .option-letter { background: var(--gold); color: var(--ink); }
+  .option-btn.reveal-correct .option-text { color: #7A5800; font-weight: 700; }
+
+  @keyframes correctPop { 0%{transform:scale(1)} 50%{transform:scale(1.03)} 100%{transform:scale(1)} }
+  @keyframes wrongShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)} }
+
+  /* Feedback badge */
+  .feedback-badge {
+    margin-top: 14px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: fadeIn 0.25s ease;
+  }
+  .feedback-badge.ok { background: var(--correct-bg); color: var(--correct-text); border: 1.5px solid var(--correct-border); }
+  .feedback-badge.bad { background: var(--wrong-bg); color: var(--wrong-text); border: 1.5px solid var(--wrong-border); }
+  .feedback-badge.skip { background: var(--gold-light); color: #7A5800; border: 1.5px solid var(--gold); }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    border-radius: 14px;
+    padding: 11px 22px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    font-family: 'Nunito', sans-serif;
+    letter-spacing: 0.3px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+  .btn:active { transform: scale(0.97); }
+  .btn-sky {
+    background: linear-gradient(135deg, var(--sky-dark), var(--sky-deep));
+    color: white;
+    box-shadow: 0 4px 14px rgba(46,139,192,0.35);
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: var(--ink);
+    box-shadow: 0 4px 14px rgba(255,165,0,0.3);
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    color: var(--ink-soft);
+    border: 2px solid rgba(255,255,255,0.9);
+    box-shadow: var(--shadow);
+  }
+  .btn-coral {
+    background: linear-gradient(135deg, #FF7F7F, #E84040);
+    color: white;
+    box-shadow: 0 4px 14px rgba(255,80,80,0.3);
+  }
+
+  /* RESULTS SCREEN */
+  .results-screen {
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 10px 16px 60px;
+    text-align: center;
+  }
+  .results-card {
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(16px);
+    border: 2px solid rgba(255,255,255,0.95);
+    border-radius: 28px;
+    padding: 36px 28px;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .results-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(135,206,235,0.1) 0%, rgba(184,169,232,0.08) 100%);
+    pointer-events: none;
+  }
+  .score-ring {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .ring-bg { stroke: rgba(135,206,235,0.2); }
+  .score-ring .ring-fill { stroke: var(--sky-deep); stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1); }
+  .score-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .score-pct {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--sky-deep);
+    line-height: 1;
+  }
+  .score-label { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+  .result-title { font-size: 22px; font-weight: 900; color: var(--ink); margin-bottom: 6px; }
+  .result-sub { font-size: 14px; color: var(--ink-soft); font-weight: 600; margin-bottom: 20px; }
+  .result-stats {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .r-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--sky-pale);
+    border: 2px solid var(--sky-light);
+    border-radius: 16px;
+    padding: 12px 18px;
+    min-width: 80px;
+  }
+  .r-stat-num { font-size: 22px; font-weight: 900; }
+  .r-stat-lbl { font-size: 10px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+  .r-stat.c .r-stat-num { color: var(--correct-text); }
+  .r-stat.w .r-stat-num { color: var(--wrong-text); }
+  .r-stat.s .r-stat-num { color: #C4870A; }
+  .message-box {
+    background: linear-gradient(135deg, var(--sky-pale), rgba(184,169,232,0.15));
+    border: 2px solid var(--sky-light);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .message-box .km { font-family: 'Noto Sans Khmer', sans-serif; font-size: 13px; color: var(--sky-deep); margin-top: 6px; }
+
+  /* PARTICLE burst */
+  .particle {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    animation: burst 0.8s ease-out forwards;
+  }
+  @keyframes burst {
+    0%{opacity:1;transform:scale(1) translate(0,0)}
+    100%{opacity:0;transform:scale(0.3) translate(var(--dx),var(--dy))}
+  }
+
+  /* Floating sakura petals */
+  .petal {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: linear-gradient(135deg, #FFB7C5, #FF9DB5);
+    border-radius: 50% 0 50% 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.7;
+    animation: petalFall linear infinite;
+  }
+  @keyframes petalFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Loading */
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 40vh;
+    gap: 16px;
+  }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 4px solid rgba(135,206,235,0.3);
+    border-top: 4px solid var(--sky-deep);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .question-card { padding: 20px 16px 18px; }
+    .option-btn { padding: 11px 13px; }
+    .stats-row { gap: 6px; }
+    .stat-pill { font-size: 11px; padding: 5px 11px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Clouds & atmosphere -->
+<div class="bg-clouds">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="cloud c4"></div>
+  <div class="cloud c5"></div>
+</div>
+
+<div id="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">✦ QCM Club ✦</div>
+    <h1>Medical <span>Quiz</span> Club</h1>
+    <div class="header-sub">Anatomy · Physiology · Endocrine · Nervous · Urinary · Reproductive</div>
+    <div class="creator-tag">
+      <span class="star-icon">⭐</span>
+      Created by Ay Visal
+      <span class="star-icon">⭐</span>
+    </div>
+  </div>
+
+  <!-- MODULE SCREEN -->
+  <div id="moduleScreen" class="screen active">
+    <div class="module-screen">
+      <div class="settings-card">
+        <div class="settings-title">⚙ Options</div>
+        <div class="settings-row">
+          <div class="toggle-btn" id="toggleRandQ" onclick="toggleOpt('randQ')">🔀 Randomize Questions</div>
+          <div class="toggle-btn" id="toggleRandA" onclick="toggleOpt('randA')">🔀 Randomize Answers</div>
+          <div class="toggle-btn" id="toggleShowAll" onclick="toggleOpt('showAll')">👁 Show All Answers</div>
+        </div>
+      </div>
+      <div class="module-grid">
+        <div class="module-card all-card" onclick="startQuiz('all')">
+          <span class="module-icon">🌐</span>
+          <div class="module-title">ALL SUBJECTS COMBINED</div>
+          <div class="module-count">All questions · Full exam mode</div>
+        </div>
+        <div class="module-card" onclick="startQuiz('endocrine')">
+          <span class="module-icon">🧬</span>
+          <div class="module-title">Endocrine System</div>
+          <div class="module-count">25 questions</div>
+        </div>
+        <div class="module-card" onclick="startQuiz('liver')">
+          <span class="module-icon">🫀</span>
+          <div class="module-title">Liver, Gallbladder, Pancreas & Spleen</div>
+          <div class="module-count">150 questions</div>
+        </div>
+        <div class="module-card" onclick="startQuiz('reproductive')">
+          <span class="module-icon">🌸</span>
+          <div class="module-title">Reproductive Anatomy</div>
+          <div class="module-count">100 questions</div>
+        </div>
+        <div class="module-card" onclick="startQuiz('nervous')">
+          <span class="module-icon">🧠</span>
+          <div class="module-title">Système Nerveux</div>
+          <div class="module-count">64 questions</div>
+        </div>
+        <div class="module-card" onclick="startQuiz('urinary')">
+          <span class="module-icon">💧</span>
+          <div class="module-title">Système Urinaire</div>
+          <div class="module-count">44 questions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="screen">
+    <div class="quiz-screen">
+      <div class="progress-bar-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="progress-info" id="progressInfo">0 / 0</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill correct" id="statCorrect">✓ 0</div>
+        <div class="stat-pill wrong" id="statWrong">✗ 0</div>
+        <div class="stat-pill skipped" id="statSkip">— 0</div>
+      </div>
+      <div class="question-card" id="questionCard">
+        <div class="question-meta">
+          <span class="q-num" id="qNum">Q1</span>
+          <span class="q-module-tag" id="qTag">Module</span>
+        </div>
+        <div class="question-text" id="questionText">Loading...</div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div id="feedbackArea"></div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-ghost" onclick="skipQuestion()">⏭ Skip</button>
+        <button class="btn btn-sky" id="nextBtn" onclick="nextQuestion()" style="display:none">Next →</button>
+        <button class="btn btn-ghost" onclick="goHome()">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultsScreen" class="screen">
+    <div class="results-screen">
+      <div class="results-card">
+        <div class="score-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle class="ring-bg" cx="70" cy="70" r="58" fill="none" stroke-width="12"/>
+            <circle class="ring-fill" id="ringFill" cx="70" cy="70" r="58" fill="none" stroke-width="12" stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+          </svg>
+          <div class="score-center">
+            <div class="score-pct" id="scorePct">0%</div>
+            <div class="score-label">SCORE</div>
+          </div>
+        </div>
+        <div class="result-title" id="resultTitle">Result</div>
+        <div class="result-sub" id="resultSub"></div>
+        <div class="result-stats">
+          <div class="r-stat c"><div class="r-stat-num" id="rCorrect">0</div><div class="r-stat-lbl">Correct</div></div>
+          <div class="r-stat w"><div class="r-stat-num" id="rWrong">0</div><div class="r-stat-lbl">Wrong</div></div>
+          <div class="r-stat s"><div class="r-stat-num" id="rSkip">0</div><div class="r-stat-lbl">Skipped</div></div>
+          <div class="r-stat"><div class="r-stat-num" id="rTotal">0</div><div class="r-stat-lbl">Total</div></div>
+        </div>
+        <div class="message-box" id="messageBox"></div>
+        <div class="controls" style="justify-content:center">
+          <button class="btn btn-sky" onclick="restartSame()">🔄 Retry Same</button>
+          <button class="btn btn-gold" onclick="goHome()">🏠 Change Module</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// QUESTION BANK
+// ============================================================
+const MODULES = {
+  endocrine: {
+    label: 'Endocrine',
+    icon: '🧬',
+    questions: [
+      { q: "Which of these is true of the endocrine system?", opts: ["Secretes hormones transported to target cells by blood","Causes changes in metabolic activities","Effects are prolonged","All of the above are true"], ans: 3 },
+      { q: "Which gland is located at the base of the throat, just inferior to the laryngeal prominence (Adam's apple)?", opts: ["Pituitary","Pineal gland","Hypothalamus","Thyroid"], ans: 3 },
+      { q: "What gland is located just superior to the kidneys?", opts: ["Pituitary","Adrenal","Pancreas","Ovaries"], ans: 1 },
+      { q: "In the pancreas, which cells secrete insulin and decrease blood glucose levels?", opts: ["Delta cells","Alpha cells","Beta cells","Gamma cells"], ans: 2 },
+      { q: "The endocrine gland responsible for the body's circadian rhythm is the:", opts: ["Thymus gland","Pineal gland","Parathyroid gland","Pituitary gland"], ans: 1 },
+      { q: "Endocrine glands differ from exocrine glands in that:", opts: ["Endocrine glands are ductless; exocrine glands release secretions at the body's surface or into ducts","Endocrine glands release hormones; exocrine glands release waste","Endocrine glands are formed by epithelial tissue; exocrine glands are primarily connective tissue","Endocrine glands are all interconnected; exocrine glands act independently"], ans: 0 },
+      { q: "Which of these is NOT an endocrine property?", opts: ["Hormones reach targets through the blood","Effects are slow and cyclic","Rapid-acting effects","Effects caused by chemicals"], ans: 2 },
+      { q: "The primary target of the releasing and inhibiting hormones of the hypothalamus is the:", opts: ["Liver and adipose tissue","Gonads","Anterior pituitary","Bone marrow"], ans: 2 },
+      { q: "Which of these is NOT an endocrine gland?", opts: ["Pancreas","Testes","Salivary gland","Parathyroid"], ans: 2 },
+      { q: "Which is NOT a function of the hypothalamus?", opts: ["Affect heart rate","Control temperature","Affect water balance","Secrete FSH"], ans: 3 },
+      { q: "Which gland can be classified as both endocrine and exocrine?", opts: ["Thyroid","Thymus","Pancreas","Pituitary"], ans: 2 },
+      { q: "Which of these hormones is made by the posterior pituitary?", opts: ["FSH","LH","ACTH","ADH"], ans: 3 },
+      { q: "Which gland controls basal metabolic rate (BMR)?", opts: ["Thyroid","Parathyroid","Testes","Pancreas"], ans: 0 },
+      { q: "How do hormones from the thyroid and parathyroid regulate blood calcium?", opts: ["Calcitonin lowers blood calcium; parathyroid hormone raises blood calcium","Parathyroid hormone lowers blood calcium; calcitonin raises blood calcium","Thyroxine and triiodothyronine together regulate calcium levels","Both parathyroid hormone and the three thyroid hormones regulate blood calcium"], ans: 0 },
+      { q: "The posterior pituitary stores and releases:", opts: ["Growth hormone and prolactin","Prolactin and oxytocin","Oxytocin and antidiuretic hormone (ADH)","ADH and growth hormone"], ans: 2 },
+      { q: "Which hormones are responsible for the \"fight-or-flight\" response?", opts: ["Epinephrine and norepinephrine","Insulin and glucagon","Estrogen and progesterone","Thyroxin and melatonin"], ans: 0 },
+      { q: "The pituitary hormone that stimulates sperm production in males and follicle development in females is:", opts: ["Growth hormone","Luteinizing hormone","Prolactin","Follicle-stimulating hormone (FSH)"], ans: 3 },
+      { q: "Which hormones of the adrenal glands supplement the sex hormones from the gonads?", opts: ["Mineralocorticoids such as aldosterone","Glucocorticoids such as cortisol","Gonadocorticoids such as androgens","Epinephrine and norepinephrine"], ans: 2 },
+      { q: "The clusters of cells in the pancreas that produce hormones are the:", opts: ["Nodules","Islets of Langerhans","Pancreatic medulla","Pancreatic cortex"], ans: 1 },
+      { q: "Glucagon:", opts: ["Accelerates the conversion of glycogen into glucose","Slows down glucose formation from lactic acid","Decreases conversion of glycogen into glucose","Speeds up protein synthesis within cells"], ans: 0 },
+      { q: "Most hormones of the endocrine system are regulated by a:", opts: ["Negative feedback mechanism","Positive feedback mechanism","Hormone-receptor complex","Hormone-gene complex"], ans: 0 },
+      { q: "Calcitonin is a hormone of which of the following?", opts: ["Adrenal cortex","Thyroid gland","Pituitary gland","Thymus gland"], ans: 1 },
+      { q: "Calcium level in the blood is regulated by the:", opts: ["Thyroid","Parathyroid","Posterior pituitary","Both Thyroid and Parathyroid"], ans: 3 },
+      { q: "All of the following are hormones of the anterior pituitary EXCEPT:", opts: ["Human growth hormone (GH)","Follicle-stimulating hormone (FSH)","Parathyroid hormone (PTH)","Thyroid-stimulating hormone (TSH)"], ans: 2 },
+      { q: "The secretions from which gland differ between males and females?", opts: ["Adrenal","Parathyroid","Gonadal","Pancreas"], ans: 2 },
+    ]
+  },
+  liver: {
+    label: 'Liver/Pancreas/Spleen',
+    icon: '🫀',
+    questions: [
+      { q: "What is the weight of the liver in adults relative to body weight?", opts: ["1/20 of body weight","1/50 of body weight","1/30 of body weight","1/10 of body weight"], ans: 1 },
+      { q: "The liver is located primarily in which region?", opts: ["Left hypochondrium","Epigastrium only","Right hypochondrium and epigastrium","Umbilical region"], ans: 2 },
+      { q: "Which structure separates the liver from the pleura, lungs, pericardium, and heart?", opts: ["Peritoneum","Diaphragm","Falciform ligament","Coronary ligament"], ans: 1 },
+      { q: "The liver is both which types of organs?", opts: ["Exocrine and endocrine","Endocrine and neural","Exocrine and neural","Lymphoid and endocrine"], ans: 0 },
+      { q: "Which is NOT a function of the liver?", opts: ["Secretion of bile","Storage of glycogen","Production of insulin","Detoxification"], ans: 2 },
+      { q: "How many lobes does the liver have?", opts: ["2","3","4","5"], ans: 2 },
+      { q: "Which lobe of the liver is the largest?", opts: ["Left lobe","Caudate lobe","Quadrate lobe","Right lobe"], ans: 3 },
+      { q: "The right and left lobes of the liver are separated by which ligament?", opts: ["Coronary ligament","Falciform ligament","Ligamentum teres","Hepatogastric ligament"], ans: 1 },
+      { q: "The quadrate lobe is present on which surface of the liver?", opts: ["Superior surface","Posterior surface","Inferior (visceral) surface","Anterior surface"], ans: 2 },
+      { q: "The caudate lobe is related on its left side to the fossa of which structure?", opts: ["Ligamentum teres","Gallbladder","Ligamentum venosum","Portal vein"], ans: 2 },
+      { q: "What is the porta hepatis?", opts: ["The superior surface of the liver","The hilum of the liver found on the posteroinferior surface","The bare area of the liver","The fissure for ligamentum teres"], ans: 1 },
+      { q: "Which structure passes ANTERIORLY through the porta hepatis?", opts: ["Portal vein","Hepatic artery","Gallbladder duct","Bile duct"], ans: 3 },
+      { q: "Which structure passes POSTERIORLY through the porta hepatis?", opts: ["Bile duct","Hepatic artery","Portal vein","Lymphatics"], ans: 2 },
+      { q: "The porta hepatis lies between which two lobes?", opts: ["Right and left lobes","Caudate and quadrate lobes","Right lobe and caudate lobe","Left lobe and quadrate lobe"], ans: 1 },
+      { q: "Which area of the liver is NOT covered by peritoneum?", opts: ["Visceral surface","Bare area","Anterior surface","Diaphragmatic surface"], ans: 1 },
+      { q: "The falciform ligament of the liver contains which structure in its free border?", opts: ["Ligamentum venosum","Ligamentum teres (obliterated umbilical vein)","Cystic artery","Portal vein"], ans: 1 },
+      { q: "The ligamentum venosum is the fibrous remnant of which embryonic structure?", opts: ["Umbilical vein","Umbilical artery","Ductus venosus","Ductus arteriosus"], ans: 2 },
+      { q: "Which ligament attaches the anterior surface of the liver to the anterior abdominal wall?", opts: ["Coronary ligament","Hepatogastric ligament","Falciform ligament","Left triangular ligament"], ans: 2 },
+      { q: "What percentage of blood supply to the liver comes from the hepatic artery?", opts: ["50%","70%","30%","20%"], ans: 2 },
+      { q: "What percentage of blood supply to the liver comes from the portal vein?", opts: ["30%","50%","80%","70%"], ans: 3 },
+      { q: "The hepatic veins drain into which structure?", opts: ["Superior vena cava","Portal vein","Inferior vena cava","Splenic vein"], ans: 2 },
+      { q: "The cystic artery is usually a branch of which artery?", opts: ["Left hepatic artery","Gastroduodenal artery","Right hepatic artery","Celiac artery"], ans: 2 },
+      { q: "The structural unit of the liver is called the:", opts: ["Acinus","Islet","Hepatic lobule","Portal triad"], ans: 2 },
+      { q: "What shape is a hepatic lobule?", opts: ["Circular","Triangular","Square","Hexagonal"], ans: 3 },
+      { q: "The portal triad at the periphery of each liver lobule contains which three structures?", opts: ["Hepatic vein, artery, and lymphatic","Portal arteriole, portal venule, and bile duct","Central vein, artery, and nerve","Sinusoid, canaliculus, and bile duct"], ans: 1 },
+      { q: "Special macrophages found in the liver are called:", opts: ["Hepatocytes","Kupffer cells","Chief cells","Paneth cells"], ans: 1 },
+      { q: "The fibrous covering of the liver is known as:", opts: ["Peritoneum","Glisson's capsule","Tunica albuginea","Perichondrium"], ans: 1 },
+      { q: "How many liver segments are recognized based on hepatic and portal venous anatomy?", opts: ["4","5","6","8"], ans: 3 },
+      { q: "The parasympathetic nerve supply to the liver is provided by which nerve?", opts: ["Phrenic nerve","Vagus nerve","Splanchnic nerve","Sciatic nerve"], ans: 1 },
+      { q: "Lymph from the liver drains first into lymph nodes at which location?", opts: ["Mediastinal nodes","Celiac nodes","Porta hepatis nodes","Inguinal nodes"], ans: 2 },
+      { q: "Which vitamin does the liver activate?", opts: ["Vitamin A","Vitamin C","Vitamin D","Vitamin E"], ans: 2 },
+      { q: "The liver stores approximately how much vitamin A?", opts: ["1 week supply","1–2 years supply","1 month supply","6 months supply"], ans: 1 },
+      { q: "The most abundant protein in blood serum produced by the liver is:", opts: ["Globulin","Fibrinogen","Albumin","Prothrombin"], ans: 2 },
+      { q: "The liver breaks down bilirubin via which process?", opts: ["Glycolysis","Glucuronidation","Beta-oxidation","Phosphorylation"], ans: 1 },
+      { q: "Glucose is stored in the liver in which form?", opts: ["Fructose","Sucrose","Glycogen","Lactose"], ans: 2 },
+      { q: "Where is the gallbladder located?", opts: ["Left lobe inferior surface","Inferior surface of the liver, between quadrate and right lobes","Superior surface of the liver","Posterior to the stomach"], ans: 1 },
+      { q: "What is the capacity of the gallbladder?", opts: ["10–20 ml","20–30 ml","40–60 ml","100 ml"], ans: 2 },
+      { q: "The gallbladder is divided into how many sections?", opts: ["2","3","4","5"], ans: 1 },
+      { q: "The sections of the gallbladder are:", opts: ["Head, body, tail","Fundus, body, and neck","Base, corpus, apex","Proximal, middle, distal"], ans: 1 },
+      { q: "What is the length of the gallbladder?", opts: ["2–3 cm","7–10 cm","15–20 cm","4–5 cm"], ans: 1 },
+      { q: "The main function of the gallbladder is to:", opts: ["Produce bile","Store and concentrate bile","Digest fat directly","Produce cholecystokinin"], ans: 1 },
+      { q: "The blood supply of the gallbladder comes from which artery?", opts: ["Hepatic artery directly","Gastroduodenal artery","Cystic artery","Splenic artery"], ans: 2 },
+      { q: "Hartmann's pouch is located between which parts of the gallbladder?", opts: ["Fundus and body","Body and neck","Neck and cystic duct","Fundus and neck"], ans: 1 },
+      { q: "Lymphatic drainage of the gallbladder ultimately terminates at:", opts: ["Inguinal nodes","Mediastinal nodes","Celiac nodes","Iliac nodes"], ans: 2 },
+      { q: "Which hormone triggers gallbladder contraction?", opts: ["Secretin","Gastrin","Cholecystokinin (CCK)","Glucagon"], ans: 2 },
+      { q: "What is the length of the common bile duct (CBD)?", opts: ["2 cm","4 cm","8 cm","10 cm"], ans: 1 },
+      { q: "The common bile duct is formed by the union of:", opts: ["Right and left hepatic ducts","Common hepatic duct and cystic duct","Cystic duct and pancreatic duct","Hepatic duct and pancreatic duct"], ans: 1 },
+      { q: "The common bile duct opens into which part of the duodenum?", opts: ["First part","Third part","Second part (at the ampulla of Vater)","Fourth part"], ans: 2 },
+      { q: "The ampulla of Vater is the union of which two ducts?", opts: ["Common hepatic duct and cystic duct","Common bile duct and main pancreatic duct","Right and left hepatic ducts","Cystic duct and pancreatic duct"], ans: 1 },
+      { q: "What are the components of bile?", opts: ["Water, ions, bile acids, cholesterol, phospholipids, bilirubin","Water, enzymes, and glucose only","Fatty acids and proteins only","Bile acids and insulin"], ans: 0 },
+      { q: "Approximately how much bile is secreted by the liver per day?", opts: ["100 ml","500 ml (range 250–1200 ml)","2 liters","50 ml"], ans: 1 },
+      { q: "The pH of bile secreted by hepatocytes is approximately:", opts: ["4","6","8","10"], ans: 2 },
+      { q: "The most important stimulant of bile secretion by liver cells is:", opts: ["Gastrin","Insulin","Bile salts","Glucagon"], ans: 2 },
+      { q: "Bile salts are derivatives of:", opts: ["Proteins","Cholesterol","Triglycerides","Phospholipids"], ans: 1 },
+      { q: "Which type of jaundice results from gallstones obstructing bile flow?", opts: ["Pre-hepatic jaundice","Hepatic jaundice","Post-hepatic (obstructive) jaundice","Hemolytic jaundice"], ans: 2 },
+      { q: "The word 'pancreas' is derived from Greek meaning:", opts: ["Sweet gland","All flesh","Behind stomach","Mixed organ"], ans: 1 },
+      { q: "What is the weight of the pancreas?", opts: ["30 g","80 g","150 g","200 g"], ans: 1 },
+      { q: "The pancreas is situated in the:", opts: ["Peritoneal cavity","Retroperitoneum","Pelvis","Anterior abdominal wall"], ans: 1 },
+      { q: "The pancreas is divided into how many parts?", opts: ["2","3","4","5"], ans: 2 },
+      { q: "What percentage of the pancreas is composed of the head?", opts: ["10%","20%","30%","50%"], ans: 2 },
+      { q: "The uncinate process is a part of which section of the pancreas?", opts: ["Tail","Body","Neck","Head"], ans: 3 },
+      { q: "The tail of the pancreas extends up to the:", opts: ["Right kidney hilum","Splenic hilum","Hepatic hilum","Duodenum"], ans: 1 },
+      { q: "The head of the pancreas lies within the concavity of which structure?", opts: ["Stomach","Duodenum","Jejunum","Colon"], ans: 1 },
+      { q: "The neck of the pancreas lies in front of the:", opts: ["Inferior vena cava","Aorta","Beginning of the portal vein","Superior mesenteric artery only"], ans: 2 },
+      { q: "The tail of the pancreas passes forward in which ligament?", opts: ["Gastrosplenic ligament","Splenicorenal ligament","Falciform ligament","Hepatoduodenal ligament"], ans: 1 },
+      { q: "What percentage of pancreatic tissue is exocrine acinar tissue?", opts: ["30–40%","50–60%","80–90%","95%"], ans: 2 },
+      { q: "Which cells in the islets of Langerhans produce insulin?", opts: ["Alpha (A) cells","Beta (B) cells","Delta (D) cells","PP cells"], ans: 1 },
+      { q: "Which cells in the islets of Langerhans produce glucagon?", opts: ["Beta (B) cells","Delta (D) cells","Alpha (A) cells","PP cells"], ans: 2 },
+      { q: "Which cells produce somatostatin in the pancreas?", opts: ["Alpha cells","Beta cells","Delta (D) cells","Acinar cells"], ans: 2 },
+      { q: "What percentage of islet cells are beta (B) cells?", opts: ["5%","20%","50%","75%"], ans: 3 },
+      { q: "The main pancreatic duct opens into the duodenum at which papilla?", opts: ["Minor duodenal papilla","Major duodenal papilla","Ampulla of Hartmann","Pyloric orifice"], ans: 1 },
+      { q: "The accessory pancreatic duct (duct of Santorini) drains which part of the pancreas?", opts: ["Tail","Body","Upper part of the head","Uncinate process"], ans: 2 },
+      { q: "Which artery supplies branches to the pancreas?", opts: ["Splenic artery","Superior pancreaticoduodenal artery","Inferior pancreaticoduodenal artery","All of the above"], ans: 3 },
+      { q: "Venous drainage of the pancreas drains into which system?", opts: ["Systemic venous system only","Portal system (splenic, superior mesenteric, and portal veins)","Inferior vena cava directly","Renal veins"], ans: 1 },
+      { q: "Lymphatic drainage of the head and neck of the pancreas goes to which nodes?", opts: ["Pancreaticosplenic nodes","Inguinal nodes","Pancreaticoduodenal nodes","Mediastinal nodes"], ans: 2 },
+      { q: "Parasympathetic nerve supply to the pancreas is from which nerve?", opts: ["Splanchnic nerve","Vagus nerve","Phrenic nerve","Intercostal nerve"], ans: 1 },
+      { q: "Annular pancreas results from which embryological abnormality?", opts: ["Failure of fusion of pancreatic ducts","Malrotation of the ventral bud in the 5th week","Absence of dorsal bud","Failure of acini formation"], ans: 1 },
+      { q: "When does the dorsal pancreatic bud arise from the dorsal side of the duodenum?", opts: ["Day 20","Day 26","Day 37","Week 6"], ans: 1 },
+      { q: "The volume of pancreatic juice secreted per day is approximately:", opts: ["200 ml","500 ml","1.5 liters","3 liters"], ans: 2 },
+      { q: "The pH of pancreatic juice is:", opts: ["4","6","7","8"], ans: 3 },
+      { q: "Which hormone stimulates pancreatic secretion rich in water and bicarbonate?", opts: ["CCK","Gastrin","Secretin","Insulin"], ans: 2 },
+      { q: "Which hormone stimulates pancreatic secretion rich in enzymes?", opts: ["Secretin","Cholecystokinin (CCK)","Gastrin","Glucagon"], ans: 1 },
+      { q: "Which enzyme is a pancreatic protease secreted as an inactive precursor (zymogen)?", opts: ["Lipase","Amylase","Trypsinogen","Elastase"], ans: 2 },
+      { q: "What happens to carbohydrate digestion after total removal of the pancreas?", opts: ["Severely impaired","Moderately impaired","No abnormality","Completely absent"], ans: 2 },
+      { q: "Pancreatic insufficiency leads to loss of approximately what percentage of caloric value?", opts: ["10%","20%","30%","50%"], ans: 2 },
+      { q: "Cancer of the head of the pancreas typically causes:", opts: ["Diarrhea","Obstructive jaundice","Hypertension","Anemia"], ans: 1 },
+      { q: "Which investigation combines endoscopy and fluoroscopy to assess biliary and pancreatic ducts?", opts: ["CT scan","MRCP","ERCP","Ultrasound"], ans: 2 },
+      { q: "CA 19-9 is used as a tumor marker for which organ?", opts: ["Liver","Gallbladder","Pancreas","Spleen"], ans: 2 },
+      { q: "The spleen is located in which abdominal region?", opts: ["Right hypochondrium","Epigastric region","Left hypochondrium","Umbilical region"], ans: 2 },
+      { q: "The long axis of the spleen is parallel to which rib?", opts: ["8th rib","10th rib","12th rib","6th rib"], ans: 1 },
+      { q: "The spleen lies under which ribs?", opts: ["6th, 7th, 8th","9th, 10th, 11th","11th, 12th","7th, 8th, 9th"], ans: 1 },
+      { q: "The spleen is the largest single mass of which type of tissue in the body?", opts: ["Adipose tissue","Muscle tissue","Lymphoid tissue","Epithelial tissue"], ans: 2 },
+      { q: "What are the approximate dimensions of the spleen?", opts: ["1 inch thick, 3 inches broad, 5 inches long","2 inches thick, 4 inches broad, 6 inches long","3 inches thick, 5 inches broad, 8 inches long","1 inch thick, 2 inches broad, 4 inches long"], ans: 0 },
+      { q: "How many surfaces does the spleen have?", opts: ["1","2","3","4"], ans: 1 },
+      { q: "The two surfaces of the spleen are:", opts: ["Anterior and posterior","Superior and inferior","Diaphragmatic and visceral","Medial and lateral"], ans: 2 },
+      { q: "The notch on the superior border of the spleen is present due to:", opts: ["Surgical incision","Lobulation during embryonic development","Attachment of ligaments","Vascular impression"], ans: 1 },
+      { q: "The spleen is which type of organ regarding its peritoneal relationship?", opts: ["Retroperitoneal","Intraperitoneal","Extraperitoneal","Subperitoneal"], ans: 1 },
+      { q: "Which ligament connects the spleen to the greater curvature of the stomach?", opts: ["Splenicorenal ligament","Gastrosplenic ligament","Phrenicocolic ligament","Falciform ligament"], ans: 1 },
+      { q: "The splenicorenal ligament carries which structures?", opts: ["Short gastric and left gastroepiploic vessels","Splenic vessels and tail of pancreas","Portal vein and hepatic artery","Inferior mesenteric vessels"], ans: 1 },
+      { q: "The gastrosplenic ligament carries which vessels?", opts: ["Splenic artery and vein","Short gastric and left gastroepiploic vessels","Superior mesenteric vessels","Cystic vessels"], ans: 1 },
+      { q: "The splenic artery is the largest branch of which artery?", opts: ["Superior mesenteric artery","Inferior mesenteric artery","Celiac artery","Renal artery"], ans: 2 },
+      { q: "The splenic artery runs along the upper border of which structure?", opts: ["Stomach","Pancreas","Spleen","Left kidney"], ans: 1 },
+      { q: "The splenic vein joins which vein to form the portal vein?", opts: ["Inferior mesenteric vein","Superior mesenteric vein","Hepatic vein","Renal vein"], ans: 1 },
+      { q: "The splenic vein runs behind the tail and body of which organ?", opts: ["Stomach","Left kidney","Pancreas","Liver"], ans: 2 },
+      { q: "Lymphatic drainage of the spleen drains ultimately into which nodes?", opts: ["Inguinal nodes","Mediastinal nodes","Celiac nodes","Mesenteric nodes"], ans: 2 },
+      { q: "Nerve supply to the spleen is derived from which plexus?", opts: ["Mesenteric plexus","Celiac plexus","Hypogastric plexus","Aortic plexus"], ans: 1 },
+      { q: "The gastric surface of the spleen is related to which organ?", opts: ["Left kidney","Stomach","Colon","Diaphragm"], ans: 1 },
+      { q: "The renal surface of the spleen is related to which organ?", opts: ["Right kidney","Left kidney","Stomach","Colon"], ans: 1 },
+      { q: "The colic surface of the spleen rests upon the left flexure of the colon and which ligament?", opts: ["Coronary ligament","Phrenicocolic ligament","Falciform ligament","Hepatoduodenal ligament"], ans: 1 },
+      { q: "At the hilum of the spleen, which structure is anterior?", opts: ["Splenic vein","Tail of pancreas","Splenic artery","Lymphatics"], ans: 2 },
+      { q: "Which plexus of the enteric nervous system controls motor activity of the GIT?", opts: ["Meissner's (submucosal) plexus","Myenteric (Auerbach's) plexus","Celiac plexus","Hypogastric plexus"], ans: 1 },
+      { q: "Gastrin hormone is secreted from which organ?", opts: ["Small intestine","Liver","Stomach","Pancreas"], ans: 2 },
+      { q: "CCK (cholecystokinin) is secreted from which location?", opts: ["Stomach","Liver","Small intestine","Colon"], ans: 2 },
+      { q: "Secretin stimulates secretion rich in:", opts: ["Enzymes","Water and bicarbonate","Mucus","Bile salts"], ans: 1 },
+      { q: "Which type of movement in the small intestine is responsible for mixing chyme?", opts: ["Peristalsis","Mass movement","Segmentation","Retropulsion"], ans: 2 },
+      { q: "The total length of the small intestine is approximately:", opts: ["3 meters","6 meters","10 meters","1.5 meters"], ans: 1 },
+      { q: "The length of the duodenum is approximately:", opts: ["5 cm","10 cm","20–25 cm","50 cm"], ans: 2 },
+      { q: "The jejunum is approximately how long?", opts: ["50 cm","1 meter","2.5 meters","4 meters"], ans: 2 },
+      { q: "Circular folds of small intestinal mucosa that increase surface area are called:", opts: ["Rugae","Villi","Plicae circulares (valves of Kerkring)","Crypts of Lieberkühn"], ans: 2 },
+      { q: "Paneth cells are found in which location of the intestine?", opts: ["Tips of intestinal villi","Ends of intestinal crypts","Stomach fundus","Large intestine"], ans: 1 },
+      { q: "The large intestine extends from which junction to the anus?", opts: ["Duodenojejunal junction","Ileocecal junction","Jejunoileal junction","Pyloroduodenal junction"], ans: 1 },
+      { q: "What is the average length of the male colon?", opts: ["100 cm","155 cm","166 cm","200 cm"], ans: 2 },
+      { q: "The ileocecal valve separates which two parts of the intestine?", opts: ["Jejunum and ileum","Small intestine and large intestine","Cecum and ascending colon","Sigmoid colon and rectum"], ans: 1 },
+      { q: "Which vitamin is synthesized by bacteria in the large intestine?", opts: ["Vitamin A","Vitamin C","Vitamin K","Vitamin E"], ans: 2 },
+      { q: "The defecation reflex is initiated by:", opts: ["Voluntary contraction of external sphincter","Distension of the rectal wall by feces","Colonic peristalsis","Gastric acid secretion"], ans: 1 },
+      { q: "Which sphincter of the anal canal is under voluntary control?", opts: ["Internal anal sphincter","Pyloric sphincter","External anal sphincter","Ileocecal valve"], ans: 2 },
+      { q: "Which cells in gastric glands secrete hydrochloric acid?", opts: ["Chief (peptic) cells","Parietal (oxyntic) cells","Mucous cells","G cells"], ans: 1 },
+      { q: "Which cells secrete pepsinogen?", opts: ["Parietal cells","G cells","Chief (peptic) cells","Enterochromaffin cells"], ans: 2 },
+      { q: "Gastrin is produced in which region of the stomach?", opts: ["Fundus","Cardia","Antrum (pyloric glands)","Body"], ans: 2 },
+      { q: "The pH of gastric juice (HCl) is approximately:", opts: ["2","5","7","9"], ans: 0 },
+      { q: "Which drug blocks H2 receptors to reduce acid secretion?", opts: ["Aspirin","Omeprazole","Cimetidine","Metformin"], ans: 2 },
+      { q: "The stomach can accommodate up to how much volume?", opts: ["0.2–0.3 liters","0.8–1.5 liters","3–4 liters","0.5 liters"], ans: 1 },
+      { q: "Pepsin is active at which pH?", opts: ["pH 7","pH 5","pH 2–3","pH 9"], ans: 2 },
+      { q: "Hunger contractions in an empty stomach typically begin how long after the last meal?", opts: ["1–2 hours","6–8 hours","12–24 hours","48 hours"], ans: 2 },
+      { q: "Which liver function test marker is elevated in pancreatic cancer?", opts: ["Bilirubin","CA 19-9","Albumin","AST"], ans: 1 },
+      { q: "Which phase of gastric secretion is initiated by the sight and smell of food?", opts: ["Intestinal phase","Gastric phase","Cephalic phase","Duodenal phase"], ans: 2 },
+      { q: "Intrinsic factor, necessary for vitamin B12 absorption, is secreted by which cells?", opts: ["Chief cells","G cells","Parietal cells","Mucous cells"], ans: 2 },
+      { q: "The most potent hormone for inhibiting gastric emptying via duodenal fat is:", opts: ["Secretin","Gastrin","CCK","GIP"], ans: 2 },
+      { q: "Cholelithiasis refers to:", opts: ["Inflammation of the gallbladder","Stones in the gallbladder","Cancer of the bile duct","Liver cirrhosis"], ans: 1 },
+      { q: "Cholecystitis refers to:", opts: ["Stones in the gallbladder","Inflammation of the gallbladder","Obstruction of the bile duct","Cancer of the gallbladder"], ans: 1 },
+      { q: "The liver produces approximately what fraction of total body lymph?", opts: ["One tenth","One quarter","One third to one half","Two thirds"], ans: 2 },
+      { q: "The Reidel's lobe of the liver is an extension of which lobe?", opts: ["Left lobe","Caudate lobe","Right lobe","Quadrate lobe"], ans: 2 },
+      { q: "What divides the right lobe of the liver into anterior and posterior sections?", opts: ["Right sagittal fossa","Right hepatic vein","Falciform ligament","Right triangular ligament"], ans: 1 },
+      { q: "The liver is derived embryologically from which structure?", opts: ["Septum transversum and foregut","Neural crest","Mesoderm only","Hindgut"], ans: 0 },
+      { q: "Which artery is the largest branch of the celiac artery?", opts: ["Hepatic artery","Splenic artery","Gastric artery","Mesenteric artery"], ans: 1 },
+      { q: "The portal vein is formed by the union of which two veins?", opts: ["Splenic vein and inferior mesenteric vein","Splenic vein and superior mesenteric vein","Hepatic vein and splenic vein","Renal vein and superior mesenteric vein"], ans: 1 },
+    ]
+  },
+  reproductive: {
+    label: 'Reproductive Anatomy',
+    icon: '🌸',
+    questions: [
+      { q: "The cervix is part of the female reproductive system within:", opts: ["External organs","Internal organs","Neither external nor internal","Not part of reproductive organs"], ans: 1 },
+      { q: "The cervix is the:", opts: ["Upper part of a woman's vagina","One part of vagina organ","Lower part of a woman's uterus","Part of the broad ligament"], ans: 2 },
+      { q: "How long is the cervix and what is its shape?", opts: ["2–3 cm long and triangle in shape","Only 1 cm and cubic in shape","4–5 cm long and cubic in shape","2–3 cm long and cylindrical in shape"], ans: 3 },
+      { q: "Can the cervix change during labor?", opts: ["Yes","No","A little change only for multiparous","Sometimes changes"], ans: 0 },
+      { q: "The central cervical canal connects to:", opts: ["The uterine cavity and the lumen of the vagina","The uterine cavity and the lumen of the fallopian tube","The abdominal cavity and the lumen of the vagina","The bladder and the lumen of the uterus"], ans: 0 },
+      { q: "The cervix has:", opts: ["One opening","Two openings","No opening","Only the canal"], ans: 1 },
+      { q: "The internal os of the cervix is the opening that connects to the:", opts: ["Vagina","Fallopian tube","Uterine cavity","Bladder"], ans: 2 },
+      { q: "The cervix is divided into 2 main parts:", opts: ["No division","Lower part and upper part","Internal os and external os","Ectocervix and endocervix"], ans: 3 },
+      { q: "How many main types of cells are in the cervix?", opts: ["1 main type","2 main types","3 main types","4 main types"], ans: 1 },
+      { q: "What are the main cell types in the cervix?", opts: ["Squamous cells and columnar cells","Squamous cells and connective tissue","Muscle tissue and columnar cells","Squamous cells and epithelium cells"], ans: 0 },
+      { q: "What type of epithelium lines the endocervical mucosa?", opts: ["Squamous epithelium","Serosa epithelium","Mixed squamous and columnar epithelium","Columnar mucous epithelium"], ans: 3 },
+      { q: "Which part of the uterus has more fibrous tissue?", opts: ["Fundus of uterus","Corpus of uterus","Infundibulum of uterine tube","Cervix of uterus"], ans: 3 },
+      { q: "The average volume of the uterus is between:", opts: ["80–200 ml","30–80 ml","100–300 ml","300–500 ml"], ans: 1 },
+      { q: "The uterus is divided into:", opts: ["2 main parts","3 main parts","4 main parts","Not divided"], ans: 1 },
+      { q: "What is the perimetrium of the uterus?", opts: ["The middle layer","The mucosa","The inner layer","The serosa"], ans: 3 },
+      { q: "What is the dynamic female reproductive organ?", opts: ["Fallopian tube","Uterus","Cervix","Ovary"], ans: 1 },
+      { q: "The uterus can vary in size and shape based on:", opts: ["Reproductive stage and exposure to ovarian hormones","Not based on reproductive stage","Not based on ovarian hormones","Exposure to ovarian hormones only"], ans: 0 },
+      { q: "What is the normal position of the uterus?", opts: ["Anteversion and retroflexion","Retroversion and anteflexion","Anteflexion and retroversion","Anteversion and anteflexion"], ans: 3 },
+      { q: "The state of the luteal phase is:", opts: ["The endometrium is at its yet maximum thickness","The endometrium is at its maximum thickness","The endometrium is thin","With little endometrial proliferation"], ans: 1 },
+      { q: "The uterine blood supply is from:", opts: ["The uterine artery","The ovarian artery and fallopian artery","Both uterine artery and ovarian artery","The broad ligament artery"], ans: 2 },
+      { q: "How much does the placenta weigh?", opts: ["850 g","700 g","500 g","300–400 g"], ans: 2 },
+      { q: "What is the approximate length of the umbilical cord?", opts: ["55–60 cm","60–70 cm","70–80 cm","40 cm only"], ans: 0 },
+      { q: "How many arteries are in an umbilical cord?", opts: ["Only one artery","2 arteries","No artery but had the capillary","Only 2 veins"], ans: 1 },
+      { q: "How many faces does the placenta have?", opts: ["No face","1 face","2 faces","Never described"], ans: 2 },
+      { q: "How is the tissue of the placenta formed?", opts: ["Maternal tissue","Foetal tissue","The union of mother and foetal tissue","New tissue formed"], ans: 2 },
+      { q: "At which stage of pregnancy is the placenta formed?", opts: ["From the first week","From 2nd–5th weeks","From 6th–12th weeks","From the second trimester"], ans: 2 },
+      { q: "Which layer of the trophoblast develops into the functional barrier of the placenta?", opts: ["Cytotrophoblast layer","Syncytiotrophoblast layer","Endometrium layer","Blastocyst"], ans: 1 },
+      { q: "At which pregnancy stage is the maternal blood supply to the placenta complete?", opts: ["End of 1st trimester","End of 2nd weeks","End of 3rd weeks","End of 1st month"], ans: 0 },
+      { q: "Deoxygenated fetal blood passes through:", opts: ["Foetal expiration","Amniotic liquid to the placenta","Umbilical veins to the placenta","Umbilical arteries to the placenta"], ans: 3 },
+      { q: "The blood vessels relationship between fetus and mother is:", opts: ["Intermingling","No intermingling","No evidence researching","Factor transportation"], ans: 1 },
+      { q: "The ovaries are responsible for housing and releasing the ova?", opts: ["Just the way for passing","Run like the role of factor","Yes","No"], ans: 2 },
+      { q: "The ovary is also responsible for production of sex hormones?", opts: ["Just the way for passing","Run like the role of factor","Yes","No"], ans: 2 },
+      { q: "How many ova can a woman release during her childbearing years?", opts: ["Approximately 1–2 million","Only 1000","Only 300","Around 200"], ans: 2 },
+      { q: "The actual size of an ovary:", opts: ["Fixed natural size","Can change depending on a woman's age and hormonal status","Can change by chemical factor","Changes when they smoke"], ans: 1 },
+      { q: "The ovarian ligament attaches to:", opts: ["The pubis and ovary","The iliac wall and ovary","The broad ligament and ovary","The uterus and ovary"], ans: 3 },
+      { q: "Where is the ovarian fossa located?", opts: ["Within the end of fimbriae","Within the suspension ligament","Within the broad ligament below the uterine tubes","No own place"], ans: 2 },
+      { q: "Which artery supplies the ovary?", opts: ["Uterine tube artery","Uterine artery","Ovarian artery","Suspensory ligament artery"], ans: 2 },
+      { q: "How many sections divide the ovarian histology?", opts: ["No section (homologous tissue)","In 2 sections","In 3 sections","In 4 sections"], ans: 1 },
+      { q: "What is the outer section of the ovary called?", opts: ["The outer cortex section","The outer medulla section","The outer germinal layer","The connective tissue"], ans: 0 },
+      { q: "What does the inner section of the ovary contain?", opts: ["Cuboidal epithelium","Ovarian follicles","Connective tissue","Neurovascular structure"], ans: 3 },
+      { q: "How many main functions does the ovary have?", opts: ["4 main functions","Only one","2 main functions","3 main functions"], ans: 2 },
+      { q: "What is the main function of the scrotum?", opts: ["The pouch for keeping testicles","The pouch for producing male egg","Act as climate control system","The pouch for keeping penis root"], ans: 0 },
+      { q: "What are the main functions of the testicles?", opts: ["Produce male hormone and sperm","Making the testosterone","Making the germ cells and testosterone","Produce sperm and urine"], ans: 0 },
+      { q: "How many main types of tissue are in the prostate?", opts: ["2 types: Germ cells and stroma cells","2 types: Exocrine glandular and Fibromuscular tissue","3 types: Fibromuscular tissue, Germ cells and stroma cells","Only one type: Fibromuscular tissue"], ans: 1 },
+      { q: "What is the shape of the fallopian tube?", opts: ["L-shaped","Line-shaped","J-shaped","T-shaped"], ans: 2 },
+      { q: "The fallopian tube is the duct that transports:", opts: ["Only the egg","The egg and male sperm cell","The female hormone","The mucus secretion"], ans: 1 },
+      { q: "How many parts does the fallopian tube have?", opts: ["3 parts","4 parts","2 parts","No divided parts"], ans: 1 },
+      { q: "What is the function of the fimbriae?", opts: ["Hormone secretion","Transportation of egg","Support for fertilization","Capture the ovum from the surface of the ovary"], ans: 3 },
+      { q: "The arterial supply to the uterine tubes is from:", opts: ["Ovarian arteries and abdominal artery","Uterine arteries and ovarian arteries","Uterine arteries only","Uterine arteries and oviduct artery"], ans: 1 },
+      { q: "How does the oocyte travel to the uterus?", opts: ["Ciliary action and peristalsis of oviduct","Fallopian tube peristalsis only","Oviduct ciliary action only","By mucus secretion"], ans: 0 },
+      { q: "How many main functions does the female reproductive system have?", opts: ["Only one","Two","Three","Four"], ans: 3 },
+      { q: "The external structures of the female reproductive system are:", opts: ["Labia majora, Vagina, Fallopian tube, Clitoris","Labia majora, Bartholin's gland, Clitoris, Labia minora","Labia minora, Clitoris, Uterus, Vagina","Vagina, Fallopian tube, Labia majora, Labia minora"], ans: 1 },
+      { q: "The main functions of the female reproductive system are:", opts: ["Produces the female egg cell & transport egg cell to fertilize","Produces the female egg cell & the female sex hormones","Female sex hormones & endometrium thickness","Female sex hormones & androgen hormone"], ans: 1 },
+      { q: "The internal structures of the female reproductive system are:", opts: ["Uterus, ovary, Bartholin's gland, Clitoris","Vagina, Fallopian tube, Labia minora, Ovary","Ovary, Vagina, Labia majora, Bartholin's gland","Vagina, Fallopian tube, Uterus, Ovary"], ans: 3 },
+      { q: "What is oogenesis and ovulation?", opts: ["The procedure of ovaries producing conception","The procedure of ovaries producing thickness of endometrium","The ovaries produce an ovum and result in menstruation","The procedure of ovaries producing a mature ovum resulting in ovulation"], ans: 3 },
+      { q: "Which structure is part of the vulva and overlies the pubic bone?", opts: ["Labia minora","Mons pubis","Clitoris","Vestibule"], ans: 1 },
+      { q: "The primary function of the mons pubis is to:", opts: ["Produce ova","Protect the pubic region by acting as a cushion","Secrete cervical mucus","Transport sperm"], ans: 1 },
+      { q: "The labia majora are anatomically homologous to which male structure?", opts: ["Penis","Prostate","Scrotum","Testis"], ans: 2 },
+      { q: "The labia minora are located:", opts: ["Outside the labia majora only","Within the labia majora and surrounding the vestibule","Inside the uterus","Within the cervix"], ans: 1 },
+      { q: "One important role of the labia minora is to:", opts: ["Protect the vestibule from irritation, infection, and dryness","Produce progesterone","Form the placenta","Store sperm"], ans: 0 },
+      { q: "The clitoris develops embryologically from the same structure that forms the male:", opts: ["Scrotum","Epididymis","Penis","Prostate"], ans: 2 },
+      { q: "Which structure of the vulva is primarily responsible for sexual pleasure and arousal?", opts: ["Bartholin gland","Labia majora","Clitoris","Urinary meatus"], ans: 2 },
+      { q: "The visible external portion of the clitoris is known as the:", opts: ["Crura","Glans","Corpus cavernosum","Vestibule"], ans: 1 },
+      { q: "The Bartholin glands are located:", opts: ["Adjacent to the vaginal opening on both sides","Inside the uterine cavity","Within the cervix","At the ovarian hilum"], ans: 0 },
+      { q: "The primary function of the Bartholin glands is to:", opts: ["Produce estrogen","Provide lubrication through mucus secretion","Release ova","Control menstruation"], ans: 1 },
+      { q: "The vaginal opening is located:", opts: ["Anterior to the urethral opening","Within the clitoris","Posterior to the urethral opening in the vestibule","Inside the cervix"], ans: 2 },
+      { q: "The hymen is best described as:", opts: ["A muscular sphincter","A membrane that partially covers the vaginal opening","A gland of the vulva","A ligament of the uterus"], ans: 1 },
+      { q: "The clitoral glans contains approximately how many nerve endings?", opts: ["500–1,000","2,000–3,000","8,000–10,000","15,000–20,000"], ans: 2 },
+      { q: "Which structure is considered an external component of the male reproductive system?", opts: ["Prostate gland","Seminal vesicle","Scrotum","Ejaculatory duct"], ans: 2 },
+      { q: "The primary function of the penis is to:", opts: ["Produce sperm","Deliver semen and serve as the organ of urination","Produce testosterone","Store sperm"], ans: 1 },
+      { q: "The penis is anatomically divided into the root, body, and:", opts: ["Scrotum","Glans","Urethra","Raphe"], ans: 1 },
+      { q: "The cone-shaped terminal portion of the penis is known as the:", opts: ["Corpus spongiosum","Crus","Glans penis","Bulb"], ans: 2 },
+      { q: "The opening of the urethra at the tip of the penis is called the:", opts: ["Corona","Meatus","Frenulum","Raphe"], ans: 1 },
+      { q: "Which erectile tissue surrounds most of the penile urethra?", opts: ["Corpus cavernosum","Corpus spongiosum","Testicular tissue","Epididymis"], ans: 1 },
+      { q: "The penis contains two dorsal columns of erectile tissue known as the:", opts: ["Crura","Corpora cavernosa","Seminiferous tubules","Bulbourethral ducts"], ans: 1 },
+      { q: "During ejaculation, sperm travel from the epididymis into the:", opts: ["Ureter","Vas deferens","Urethral meatus","Seminal canal"], ans: 1 },
+      { q: "The bulbourethral (Cowper) glands primarily function to:", opts: ["Produce testosterone","Secrete alkaline pre-ejaculate fluid","Store sperm","Produce LH"], ans: 1 },
+      { q: "The male structure homologous to the female Bartholin gland is the:", opts: ["Prostate gland","Bulbourethral gland","Seminal vesicle","Epididymis"], ans: 1 },
+      { q: "The scrotum helps regulate testicular temperature by maintaining it approximately:", opts: ["5°C above body temperature","Equal to body temperature","2°C below body temperature","10°C below body temperature"], ans: 2 },
+      { q: "Which muscle assists in moving the testes closer to the body during cold conditions?", opts: ["Masseter","Cremaster","Deltoid","Pectoralis"], ans: 1 },
+      { q: "The testes are responsible for producing sperm and the hormone:", opts: ["Estrogen","Progesterone","Testosterone","Oxytocin"], ans: 2 },
+      { q: "Within the testes, sperm are produced in the:", opts: ["Vas deferens","Seminiferous tubules","Epididymis","Prostate"], ans: 1 },
+      { q: "Testosterone secretion is primarily stimulated by which anterior pituitary hormone?", opts: ["FSH","TSH","LH","ACTH"], ans: 2 },
+      { q: "Which structure stores and allows maturation of sperm after production?", opts: ["Scrotum","Epididymis","Urethra","Seminal vesicle"], ans: 1 },
+      { q: "Erection occurs primarily because of:", opts: ["Rapid urine production","Increased blood flow into erectile tissues","Closure of the epididymis","Contraction of seminiferous tubules"], ans: 1 },
+      { q: "Ejaculation is defined as:", opts: ["Production of sperm","Release of semen from the penis","Formation of testosterone","Transport of urine"], ans: 1 },
+      { q: "The refractory period refers to:", opts: ["The period before puberty","The interval following ejaculation during which another erection is difficult","The time required for sperm production","The duration of urination"], ans: 1 },
+      { q: "The scrotum is embryologically homologous to the female:", opts: ["Labia majora","Labia minora","Clitoris","Cervix"], ans: 0 },
+      { q: "What is the average duration of the reproductive cycle?", opts: ["14 days","21 days","28 days","40 days"], ans: 2 },
+      { q: "Which anterior pituitary hormones play the most important role in ovarian follicle development and ovulation?", opts: ["TSH and ACTH","FSH and LH","Prolactin and Oxytocin","Estrogen and Progesterone"], ans: 1 },
+      { q: "Ovulation is best described as:", opts: ["The endometrium is shed","A mature oocyte is released from the ovary","The embryo implants in the uterus","Progesterone levels fall rapidly"], ans: 1 },
+      { q: "In a typical 28-day menstrual cycle, ovulation usually occurs around:", opts: ["Day 1","Day 7","Day 14","Day 28"], ans: 2 },
+      { q: "What is the usual outcome during a normal menstrual cycle regarding follicle development?", opts: ["All follicles release ova","Two mature ova are released","Only one mature ovum is released","No ovum is released"], ans: 2 },
+      { q: "Fertilization occurs when:", opts: ["The endometrium thickens","A sperm cell penetrates and fuses with an ovum","The placenta develops","The cervix dilates"], ans: 1 },
+      { q: "The process by which an embryo attaches to the uterine lining is known as:", opts: ["Ovulation","Menstruation","Implantation","Lactation"], ans: 2 },
+      { q: "Which uterine layer undergoes cyclical growth and prepares for implantation?", opts: ["Myometrium","Perimetrium","Endometrium","Serosa"], ans: 2 },
+      { q: "If fertilization and implantation do not occur, menstruation results primarily because:", opts: ["The ovaries disappear","The endometrium is shed","The cervix closes","The fallopian tubes contract"], ans: 1 },
+    ]
+  },
+  nervous: {
+    label: 'Système Nerveux',
+    icon: '🧠',
+    questions: [
+      { q: "តើណឺរ៉ូន (Neurone) ជាអ្វី? / What is a Neuron?", opts: ["កោសិកាតម្រង់នោម (Kidney filtering cell)","កោសិកាប្រសាទ (Nerve cell)","កោសិកាថ្លើម (Liver cell)","កោសិកាស្បែក (Skin cell)"], ans: 1 },
+      { q: "តើលក្ខណៈពិសេសរបស់កោសិកាប្រសាទ? / Special characteristics of nerve cells include:", opts: ["តួខ្លួន (Cell body) only","ដៃវែង (Long arm/Axon) only","ដៃខ្លី (Short arm/Dendrite) only","A + B + C all correct"], ans: 3 },
+      { q: "តើដៃរបស់កោសិកាប្រសាទ? / The arms of the nerve cell are:", opts: ["Dendrite only","Synapse","Axone only","Dendrite + Axone (A + C)"], ans: 3 },
+      { q: "តើមាឌនៃតួខ្លួនណឺរ៉ូន (microns)? / Diameter of neuron cell body (microns):", opts: ["2 → 120 microns","3 → 125 microns","4 → 130 microns","A + B + C all correct"], ans: 0 },
+      { q: "តើការតភ្ជាប់ពីណឺរ៉ូនមួយទៅណឺរ៉ូនមួយ? / Connection between neurons is by:", opts: ["Synapse","Axone","Dendrite","A + B + C"], ans: 0 },
+      { q: "តើដង់ឌ្រីត (Dendrite) មានតួនាទីដូចម្តេច? / Function of Dendrite:", opts: ["Carries impulse INTO the nerve cell","Carries impulse OUT of the nerve cell","Carries impulse both in and out","A + B + C"], ans: 0 },
+      { q: "Nerve fiber layers (Gaine de myéline / Gaine de schwann)?", opts: ["One layer","Two layers","Three layers","Four layers"], ans: 1 },
+      { q: "តើកោសិកាប្រសាទមានប៉ុន្មានប្រភេទ? / How many types of nerve cells are there?", opts: ["2 types","3 types","4 types","5 types"], ans: 1 },
+      { q: "Properties of nerve cell physiology / លក្ខណៈសម្បត្តិ:", opts: ["2 properties","3 properties","4 properties","A + B + C"], ans: 1 },
+      { q: "The mechanism of synaptic transmission can be explained by:", opts: ["2 theories (Physique + Chimique)","3 theories","4 theories","A + B + C"], ans: 0 },
+      { q: "Speed of nerve impulse traveling from periphery to nerve center is:", opts: ["90 m/s","100 m/s","110 m/s","B + C correct"], ans: 3 },
+      { q: "Chemical agent transmitting signals between neurons (chemical theory):", opts: ["Acetylcholine","Noradrenaline","Insuline","A + B correct"], ans: 3 },
+      { q: "Average length of the spinal cord (cm):", opts: ["40 cm","45 cm","50 cm","55 cm"], ans: 1 },
+      { q: "The central nervous system (SNC) is formed by:", opts: ["Spinal cord only","Spinal canal only","Brain only","A + B + C all correct"], ans: 3 },
+      { q: "The spinal cord extends from which point to which point?", opts: ["From C1 → C8","From C8 → D12","From C1 → L2","From L2 → S2"], ans: 2 },
+      { q: "Average width of the spinal cord (cm):", opts: ["1 cm","1.5 cm","2 cm","2.5 cm"], ans: 0 },
+      { q: "Total number of spinal nerve pairs:", opts: ["28 pairs","30 pairs","31 pairs","32 pairs"], ans: 2 },
+      { q: "The brain (ខួរក្បាល) is composed of:", opts: ["Brain stem (តួខួរ) only","Cerebellum (ខួរតូច) only","Cerebrum (ខួរធំ) only","A + B + C all correct"], ans: 3 },
+      { q: "The brain is located:", opts: ["Inside the skull","Outside the skull","On the sides of the skull","A + B + C"], ans: 0 },
+      { q: "Internal appearance of spinal cord contains:", opts: ["White matter only","Grey matter only","Ventricle","A + B correct (white + grey matter)"], ans: 3 },
+      { q: "Functions of the Tronc Cérébrale (Brain Stem):", opts: ["Tonus only","Control only","Automatique only","Tonus + Automatique (A + C)"], ans: 3 },
+      { q: "Functions of the Cerebellum (ខួរតូច):", opts: ["Tonus","Control","Equilibre","A + B + C all correct"], ans: 3 },
+      { q: "How many main functions does the Cerebellum have?", opts: ["2 types","3 types","4 types","5 types"], ans: 1 },
+      { q: "The Cerebellum is located in which fossa of the skull?", opts: ["Fossa Cérébrale","Fossa Cervelet","Fossa Cérébelleuse","A + B + C"], ans: 2 },
+      { q: "The Cerebrum (ខួរធំ) is located in which fossa of the skull?", opts: ["Fossa Cérébrale","Fossa Cérébelleuse","Fossa Cerveau","A + B"], ans: 0 },
+      { q: "Nerfs Peripheriques are divided into how many groups?", opts: ["2 groups (Craniens + Rachidiens)","3 groups","4 groups","A + B + C"], ans: 0 },
+      { q: "Where do Cranial Nerves (Nerf Cranien) originate?", opts: ["Bulbe (medulla oblongata)","Protuberance (pons)","Cervelet","A + B + C"], ans: 3 },
+      { q: "The Cerebellum is divided into how many lobes?", opts: ["Lobe median only","Lobe droite only","Lobe gauche only","All three: median, right, left"], ans: 3 },
+      { q: "Average weight of the Cerebrum (Cerveaux) in grams:", opts: ["1000 g","1200 g","1400 g","1600 g"], ans: 2 },
+      { q: "Total weight of the brain (ខួរធំ) in kg:", opts: ["1.5 kg","1.3 kg","1.2 kg","0.6 kg"], ans: 1 },
+      { q: "The Hypophysis (Pituitary) is located in which part of the Cerebrum?", opts: ["Anterior part","Inferior part","Lateral part","Superior part"], ans: 1 },
+      { q: "Nerf Trijumeau is which type of nerve?", opts: ["Sensitif","Motrice","Mixte","A + B + C"], ans: 2 },
+      { q: "How many Cranial Nerves (Nerfs Craniens) are there?", opts: ["10","12","21","31"], ans: 1 },
+      { q: "Nerf Auditif (Auditory nerve) is which cranial nerve number?", opts: ["No. 7","No. 8","No. 9","No. 10"], ans: 1 },
+      { q: "Nerf Pathétique is which type of nerve?", opts: ["Sensitif","Motrice","Mixte","A + B + C"], ans: 1 },
+      { q: "Nerf Facial is which cranial nerve number?", opts: ["No. 5","No. 6","No. 7","No. 8"], ans: 2 },
+      { q: "Nerf Spinal is which type of nerve?", opts: ["Sensitif","Motrice","Mixte","A + B + C"], ans: 1 },
+      { q: "Nerf Pneumogastrique (Vagus) has sensory role in which organs?", opts: ["Larynx (laryngeal)","Lungs","Stomach","A + B + C"], ans: 3 },
+      { q: "Nerf Spinal innervates which organs?", opts: ["Poumon (lung)","Pharynx only","Larynx only","Pharynx + Larynx (B + C)"], ans: 3 },
+      { q: "Nerf Pneumogastrique has Sensitif role in:", opts: ["Stomach","Larynx","Pharynx","A + B (stomach + larynx)"], ans: 3 },
+      { q: "Nerf Pneumogastrique has Motrice role in:", opts: ["Pharynx","Larynx","Bronchus (Airways)","A + B (pharynx + larynx)"], ans: 3 },
+      { q: "Nerf Grand hypoglosse controls muscles of:", opts: ["Tongue muscles","Neck muscles","Larynx muscles","A + B + C"], ans: 0 },
+      { q: "Nerfs Rachidiens arise from the union of which roots?", opts: ["Racine intérieure","Racine postérieure only","Racine antérieure only","Postérieure + Antérieure (B + C)"], ans: 3 },
+      { q: "The anterior root of Nerfs Rachidiens has how many plexuses?", opts: ["5 plexus","6 plexus","7 plexus","8 plexus"], ans: 0 },
+      { q: "The autonomic nervous system (végétatif) is closely related to which system?", opts: ["Endocrine system","Digestive system","Skeletal system","Bone system"], ans: 0 },
+      { q: "Plexus Honteux provides sensory innervation to which pelvic organs?", opts: ["External genitalia","Reproductive organ","Digestive organ","A + B + C"], ans: 3 },
+      { q: "Plexus Brachial includes which nerves?", opts: ["Nerf Radial","Nerf Cubital","Nerf Brachial cutané interne","A + B + C"], ans: 3 },
+      { q: "The Systeme Nerveux Végétatif consists of:", opts: ["Centre Nerveux Végétatif","Nerf Systeme Végétatif","Fibres Nerveux motrice et sensitif","A + B + C"], ans: 3 },
+      { q: "How many nerve centers does the vegetative nervous system have?", opts: ["2 centers","3 centers","4 centers","A + B + C"], ans: 1 },
+      { q: "Which nerve center has influence over the digestive system?", opts: ["Center in the brainstem","Center in spinal cord","Center in cerebellum","Center in Cerebrum"], ans: 0 },
+      { q: "The Cerebrum Végétatif (Cerebral center) controls:", opts: ["Endocrine glands","Reproductive organs","A + B combined","None"], ans: 2 },
+      { q: "The motor vegetative nerve system consists of:", opts: ["Systeme Sympathique","Systeme Parasympathique","Systeme Nerveux","Sympathique + Parasympathique (A + B)"], ans: 3 },
+      { q: "The Cerveau Végétatif coordinates vegetative function over which body systems?", opts: ["Endocrine system","Reproductive system","A + B combined","None"], ans: 2 },
+      { q: "Ganglion Sympathique Lombaire is related to:", opts: ["Digestive system","Urinary system","Reproductive system","Digestive + Reproductive (A + C)"], ans: 3 },
+      { q: "Ganglion Sympathique Sacré is related to which body parts?", opts: ["Thorax (chest)","Brain","Pelvic organs","Bones"], ans: 2 },
+      { q: "Ganglion Sympathique Cervical is related to:", opts: ["Salivary glands","Larynx","Lungs","A + B + C"], ans: 3 },
+      { q: "The Sympathetic System causes blood vessels to undergo:", opts: ["Vasoconstriction","Vasodilation","Hypertension","Vasoconstriction + Hypertension (A + B)"], ans: 0 },
+      { q: "The Parasympathetic System causes blood vessels to undergo:", opts: ["Vasoconstriction","Hypotension","Vasodilation","Hypotension + Vasodilation (B + C)"], ans: 2 },
+      { q: "The Sympathetic System causes the digestive system to:", opts: ["Accelerate peristalsis","Relax Sphincter","Constrict Sphincter","A + B (accelerate + relax sphincter)"], ans: 2 },
+      { q: "Meninges (membrane of the brain) are located:", opts: ["Covering the Cerebrum only","Covering Cerebellum only","Covering Brain stem only","All three: A + B + C"], ans: 3 },
+      { q: "The brain membrane (Méninge) consists of how many layers?", opts: ["2 layers","3 layers","4 layers","A + B + C"], ans: 1 },
+      { q: "The CSF (cerebrospinal fluid) is located:", opts: ["Surrounding the entire CNS","In the front of CNS","In the back of CNS","On the sides of CNS"], ans: 0 },
+      { q: "The average volume of CSF (L.C.R) in mL:", opts: ["70–120 ml","120–150 ml","150–170 ml","170–190 ml"], ans: 2 },
+      { q: "CSF (L.C.R) circulates within which structures?", opts: ["Brain only","Spinal cord only","Cerebellum only","Brain + Spinal cord + Cerebellum (A + B + C)"], ans: 3 },
+    ]
+  },
+  urinary: {
+    label: 'Système Urinaire',
+    icon: '💧',
+    questions: [
+      { q: "Urine, before being expelled, is stored in which part of the urinary system?", opts: ["Vessie (Bladder)","Uretere","Uretre","Bassinet"], ans: 0 },
+      { q: "Each individual kidney dimensions (length × width) in cm:", opts: ["10 cm × 4 cm","12 cm × 6 cm","14 cm × 8 cm","16 cm × 6 cm"], ans: 1 },
+      { q: "A Nephron has a diameter of how many microns?", opts: ["100 micron","200 micron","300 micron","400 micron"], ans: 1 },
+      { q: "Primary urine is initially formed by:", opts: ["Tube Urinifere","Nephron","Anse de Hanle","A + B + C"], ans: 3 },
+      { q: "Anse de Hanle is a loop between which two tubes?", opts: ["Tube Contourné (proximal)","Tube Proximal only","Tube Collecteur only","A + B + C"], ans: 0 },
+      { q: "Which artery supplies the kidney?", opts: ["Renal artery (อสทรไต/អ្នកតម្រង់នោម)","Lung artery","Abdominal artery","Kidney artery"], ans: 0 },
+      { q: "Grande Calice (Major Calyx) is located in which part of the urine collection system?", opts: ["Bassinet (Renal pelvis)","Uretere","Vessie","A + B + C"], ans: 0 },
+      { q: "The Uretere connects from which point to which point?", opts: ["From Bassinet to Vessie","From Reins (kidney) to Uretere","From Vessie to Uretre","A + B + C"], ans: 0 },
+      { q: "The layers inside the Uretere are:", opts: ["Sereuse (serosa)","Muqueuse (mucosa)","Musculaire (muscular)","A + B + C all layers"], ans: 3 },
+      { q: "Uretere peristalsis pushes urine to which organ?", opts: ["Uretere","Vessie (Bladder)","Uretre","Bassinet"], ans: 1 },
+      { q: "The Bladder (Vessie) can accommodate how many liters?", opts: ["2–3 L","1–2 L","3–4 L","4–5 L"], ans: 0 },
+      { q: "In male anatomy, posterior to the Bladder you can see:", opts: ["Ascending Colon","Transverse Colon","Rectum","Sigmoid Colon"], ans: 3 },
+      { q: "The outer layer of the Bladder (Vessie) is:", opts: ["Fibreux (fibrous)","Musculaire (muscular)","Muqueuse (mucosa)","A + B + C"], ans: 3 },
+      { q: "The Uretre connects from which part of the urinary system?", opts: ["Bladder (Vessie)","Uretere","Urinary tract","Kidney"], ans: 0 },
+      { q: "The diameter of the female urethra (mm):", opts: ["5 mm","6 mm","7 mm","8 mm"], ans: 2 },
+      { q: "Length of female urethra (cm):", opts: ["1–2 cm","2–3 cm","3–4 cm","A + B correct"], ans: 1 },
+      { q: "Length of male urethra (cm):", opts: ["12 cm","14 cm","16 cm","18 cm"], ans: 2 },
+      { q: "Urea (Urée) content in 1 Liter of Plasma (grams):", opts: ["0.15 g","0.25 g","0.35 g","0.45 g"], ans: 1 },
+      { q: "Urea content in 1 Liter of Urine (grams):", opts: ["0.30 g","0.40 g","0.50 g","0.60 g"], ans: 1 },
+      { q: "Normal urine contains which substances?", opts: ["Glucides (sugars)","Lipides (fats)","Ammoniaque (ammonia)","A + B + C"], ans: 2 },
+      { q: "Primary urine is also called:", opts: ["Urine Primitive","Urine Definitive","Plasma","Urine Glomerulaire"], ans: 3 },
+      { q: "The pressure in Glomerulaire is called:", opts: ["Pression hydrostatique","Pression oncotique","Pression Osmotique","A + B + C"], ans: 0 },
+      { q: "Volume of primary urine produced in Glomerulaire per day (Liters):", opts: ["150 L","160 L","170 L","180 L"], ans: 3 },
+      { q: "Volume of final urine (Urine Definitive) per day (mL):", opts: ["1200 ml","1300 ml","1400 ml","1500 ml"], ans: 3 },
+      { q: "Volume of primary urine in Tube Proximal per day (Liters):", opts: ["10 L","20 L","30 L","40 L"], ans: 0 },
+      { q: "Rate of filtration through Glomerule per minute (ml/mn):", opts: ["120 ml/mn","140 ml/mn","160 ml/mn","180 ml/mn"], ans: 0 },
+      { q: "Final urine (Urine Definitive) is formed in which tube of the kidney?", opts: ["Tube Proximal","Tube Distal","Tube Collecteur","Distal + Collecteur (B + C)"], ans: 3 },
+      { q: "Hormone Aldosterone from Cortico-Surrenale is related to:", opts: ["Kidney (នៅ)","Intestine (lair)","Spleen","A + B + C"], ans: 0 },
+      { q: "At the level of Anse de Hanle, which hormone controls water movement between intra and extracellular?", opts: ["Vasopressine ADH","Insuline","Aldosterone","ADH + Aldosterone (A + C)"], ans: 0 },
+      { q: "Chloride (Chlore) is reabsorbed by Glomerulaire through which tube?", opts: ["Tube Collecteur","Tube Distal","Tube Proximal","A + B + C"], ans: 2 },
+      { q: "Chloride content in urine per day (grams):", opts: ["5–6 g","6–7 g","7–8 g","8–9 g"], ans: 2 },
+      { q: "Exchange between ions (H+/Na+) occurs in which tube?", opts: ["Tube Distal","Tube Proximal","Tube Collecteur","A + B + C"], ans: 1 },
+      { q: "Glucose is reabsorbed by Glomerulaire through which tube?", opts: ["Tube Distal","Tube Collecteur","Tube Proximal","A + B + C"], ans: 2 },
+      { q: "Which substances filtered by Glomerule cannot be reabsorbed?", opts: ["Glucose","Creatinine","Uree","A + B + C"], ans: 3 },
+      { q: "Protides content in 1000 ml of Plasma (grams):", opts: ["50 g","60 g","75 g","A + B + C"], ans: 2 },
+      { q: "The kidney is divided into how many sections?", opts: ["2 sections","3 sections","4 sections","A + B + C"], ans: 0 },
+      { q: "Length of Uretere from Bassinet to Vessie (cm):", opts: ["20 cm","25 cm","30 cm","35 cm"], ans: 2 },
+      { q: "Diameter of Uretere from Bassinet to Vessie (mm):", opts: ["3 mm","4 mm","5 mm","6 mm"], ans: 2 },
+      { q: "Bladder (Vessie) normal resting volume (mL):", opts: ["200 ml","250 ml","300 ml","A + B + C"], ans: 0 },
+      { q: "The Bladder wall (Vessie) has how many layers?", opts: ["2 layers","3 layers","4 layers","5 layers"], ans: 1 },
+      { q: "The peristaltic movement of Uretere is similar to which system?", opts: ["Digestive system","Urinary system","Endocrine system","A + B + C"], ans: 1 },
+      { q: "Sodium (Natrium) content in 1000 ml of Plasma (grams):", opts: ["2 g","2.5 g","3.2 g","A + B + C"], ans: 2 },
+      { q: "Chloride content per day in urine (grams):", opts: ["4 g","5 g","6 g","5 + 6 (B + C)"], ans: 3 },
+      { q: "When kidney has total failure, which important substances are lost?", opts: ["Protide","Lipide","Glucide","A + B + C"], ans: 3 },
+    ]
+  }
+};
+
+// Build "all" module
+function buildAll() {
+  const allQ = [];
+  ['endocrine','liver','reproductive','nervous','urinary'].forEach(m => {
+    MODULES[m].questions.forEach(q => allQ.push({...q, _mod: m}));
+  });
+  return allQ;
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  module: null,
+  questions: [],
+  order: [],
+  current: 0,
+  correct: 0,
+  wrong: 0,
+  skipped: 0,
+  answered: new Set(),
+  opts: { randQ: false, randA: false, showAll: false }
+};
+let currentModule = null;
+
+// ============================================================
+// OPTIONS TOGGLE
+// ============================================================
+function toggleOpt(k) {
+  state.opts[k] = !state.opts[k];
+  document.getElementById('toggle' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', state.opts[k]);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() { showScreen('moduleScreen'); }
+
+function startQuiz(mod) {
+  currentModule = mod;
+  let qs = mod === 'all' ? buildAll() : MODULES[mod].questions.map(q => ({...q, _mod: mod}));
+  state.questions = qs;
+  state.order = qs.map((_, i) => i);
+  if (state.opts.randQ) state.order.sort(() => Math.random() - 0.5);
+  state.current = 0;
+  state.correct = 0;
+  state.wrong = 0;
+  state.skipped = 0;
+  state.answered = new Set();
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+function restartSame() { startQuiz(currentModule); }
+
+// ============================================================
+// QUESTION RENDER
+// ============================================================
+function renderQuestion() {
+  const qi = state.order[state.current];
+  const q = state.questions[qi];
+  const total = state.order.length;
+  const done = state.current;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressInfo').textContent = `${done + 1} / ${total}`;
+  document.getElementById('statCorrect').textContent = `✓ ${state.correct}`;
+  document.getElementById('statWrong').textContent = `✗ ${state.wrong}`;
+  document.getElementById('statSkip').textContent = `— ${state.skipped}`;
+  document.getElementById('qNum').textContent = `Q${done + 1}`;
+
+  const modKey = q._mod || currentModule;
+  const mod = MODULES[modKey];
+  document.getElementById('qTag').textContent = (mod ? mod.icon + ' ' + mod.label : '');
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('feedbackArea').innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+
+  // Build answer options (possibly shuffled)
+  let optOrder = q.opts.map((_, i) => i);
+  let ansIdx = q.ans;
+
+  if (state.opts.randA) {
+    // Shuffle options, track where correct answer went
+    const combined = optOrder.map(i => ({ i, o: q.opts[i] }));
+    combined.sort(() => Math.random() - 0.5);
+    optOrder = combined.map(c => c.i);
+    ansIdx = optOrder.indexOf(q.ans);
+  }
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+
+  optOrder.forEach((origIdx, pos) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.pos = pos;
+    btn.dataset.origIdx = origIdx;
+    btn.dataset.ansIdx = ansIdx;
+
+    const letter = document.createElement('span');
+    letter.className = 'option-letter';
+    letter.textContent = letters[pos];
+
+    const text = document.createElement('span');
+    text.className = 'option-text';
+    text.textContent = q.opts[origIdx];
+
+    btn.appendChild(letter);
+    btn.appendChild(text);
+
+    if (state.opts.showAll) {
+      if (origIdx === q.ans) btn.classList.add('reveal-correct');
+    }
+
+    btn.addEventListener('click', () => handleAnswer(btn, pos, origIdx, ansIdx, q));
+    grid.appendChild(btn);
+  });
+}
+
+function handleAnswer(btn, pos, origIdx, ansIdx, q) {
+  if (state.answered.has(state.current)) return;
+  state.answered.add(state.current);
+
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const isCorrect = origIdx === q.ans;
+  const feedbackArea = document.getElementById('feedbackArea');
+
+  if (isCorrect) {
+    btn.classList.add('correct-answer');
+    state.correct++;
+    feedbackArea.innerHTML = '<div class="feedback-badge ok">✓ Correct! Great job! 🌟</div>';
+    spawnParticles(btn, '#48BB78');
+  } else {
+    btn.classList.add('wrong-answer');
+    state.wrong++;
+    // Show correct
+    allBtns.forEach(b => {
+      if (parseInt(b.dataset.origIdx) === q.ans) b.classList.add('reveal-correct');
+    });
+    const correctText = q.opts[q.ans];
+    feedbackArea.innerHTML = `<div class="feedback-badge bad">✗ Wrong. Correct: ${correctText}</div>`;
+    spawnParticles(btn, '#FC8181');
+  }
+
+  document.getElementById('nextBtn').style.display = 'inline-flex';
+  document.getElementById('statCorrect').textContent = `✓ ${state.correct}`;
+  document.getElementById('statWrong').textContent = `✗ ${state.wrong}`;
+}
+
+function skipQuestion() {
+  if (!state.answered.has(state.current)) {
+    state.skipped++;
+    const qi = state.order[state.current];
+    const q = state.questions[qi];
+    const allBtns = document.querySelectorAll('.option-btn');
+    allBtns.forEach(b => {
+      b.disabled = true;
+      if (parseInt(b.dataset.origIdx) === q.ans) b.classList.add('reveal-correct');
+    });
+    document.getElementById('feedbackArea').innerHTML = '<div class="feedback-badge skip">⏭ Skipped — see correct answer highlighted</div>';
+    state.answered.add(state.current);
+    document.getElementById('statSkip').textContent = `— ${state.skipped}`;
+    document.getElementById('nextBtn').style.display = 'inline-flex';
+  } else {
+    nextQuestion();
+  }
+}
+
+function nextQuestion() {
+  if (state.current + 1 >= state.order.length) {
+    showResults();
+    return;
+  }
+  state.current++;
+  renderQuestion();
+  document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults() {
+  showScreen('resultsScreen');
+  const total = state.order.length;
+  const pct = Math.round((state.correct / total) * 100);
+
+  document.getElementById('scorePct').textContent = pct + '%';
+  document.getElementById('rCorrect').textContent = state.correct;
+  document.getElementById('rWrong').textContent = state.wrong;
+  document.getElementById('rSkip').textContent = state.skipped;
+  document.getElementById('rTotal').textContent = total;
+
+  // Ring animation
+  const circumference = 2 * Math.PI * 58; // 364.4
+  const offset = circumference - (pct / 100) * circumference;
+  setTimeout(() => {
+    document.getElementById('ringFill').style.strokeDashoffset = offset;
+    document.getElementById('ringFill').style.stroke =
+      pct >= 80 ? '#48BB78' : pct >= 60 ? '#ECC94B' : '#FC8181';
+  }, 100);
+
+  let title, sub, msg, km;
+  if (pct === 100) {
+    title = '🏆 Perfect Score!';
+    sub = 'Outstanding — you mastered this!';
+    msg = 'You answered every single question correctly.';
+    km = 'អ្នកឆ្លើយបានត្រឹមត្រូវគ្រប់សំណួរ! អស្ចារ្យណាស់! 🌟';
+  } else if (pct >= 80) {
+    title = '⭐ Excellent!';
+    sub = 'You have a strong command of this material.';
+    msg = 'Amazing performance! A few more reviews and you\'ll be perfect.';
+    km = 'ល្អណាស់! ត្រូវទំនុកចិត្ត! 💪';
+  } else if (pct >= 60) {
+    title = '👍 Good Effort!';
+    sub = 'Solid foundation — keep reviewing!';
+    msg = 'You\'re on the right track. Review the missed questions carefully.';
+    km = 'ធ្វើបានល្អ! បន្តស្វែងរក! 📚';
+  } else if (pct >= 40) {
+    title = '📚 Keep Studying!';
+    sub = 'More practice needed — you can do this!';
+    msg = 'Don\'t give up! Review your materials and try again.';
+    km = 'មិនចាំបាច់ខ្លាចទេ! ត្រូវពិនិត្យម្ដងទៀត! ✊';
+  } else {
+    title = '💡 Just Getting Started!';
+    sub = 'Review the material carefully and try again.';
+    msg = 'Every expert was once a beginner. Keep going!';
+    km = 'ការចាប់ផ្ដើម​គ្រប់​គ្រង! ធ្វើម្ដងទៀត! 🌱';
+  }
+
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = sub;
+  document.getElementById('messageBox').innerHTML = `${msg}<div class="km">${km}</div>`;
+
+  launchConfetti();
+}
+
+// ============================================================
+// PARTICLES / CONFETTI
+// ============================================================
+function spawnParticles(btn, color) {
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const colors = [color, '#87CEEB', '#FFD700', '#FFB7C5', '#B8A9E8'];
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.5;
+    const dist = 50 + Math.random() * 50;
+    p.style.cssText = `left:${cx}px;top:${cy}px;background:${colors[i % colors.length]};--dx:${Math.cos(angle)*dist}px;--dy:${Math.sin(angle)*dist}px`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 800);
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#87CEEB','#FFD700','#FFB7C5','#B8A9E8','#7EDCA0','#5BAFD6'];
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const x = Math.random() * window.innerWidth;
+      p.style.cssText = `left:${x}px;top:${window.scrollY + 100}px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>0.5?'50%':'3px'};--dx:${(Math.random()-0.5)*120}px;--dy:${Math.random()*200+50}px`;
+      p.style.animation = 'burst 1.2s ease-out forwards';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1200);
+    }, i * 50);
+  }
+}
+
+// ============================================================
+// AMBIENT PETALS
+// ============================================================
+function spawnPetals() {
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const size = 6 + Math.random() * 8;
+    p.style.cssText = `left:${Math.random()*100}vw;width:${size}px;height:${size}px;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s`;
+    document.body.appendChild(p);
+  }
+}
+spawnPetals();
+
+// Twinkle stars
+for (let i = 0; i < 15; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.cssText = `left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation-delay:${Math.random()*3}s;width:${2+Math.random()*4}px;height:${2+Math.random()*4}px`;
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
